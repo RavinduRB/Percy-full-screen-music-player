@@ -23,7 +23,7 @@ if($SourceIcon){
  }
  $writer.Write($data.ToArray());$writer.Dispose();$data.Dispose();$img.Dispose()
 }
-$resources=Get-ChildItem ibaila/dist -File | ForEach-Object {"/resource:$($_.FullName),$($_.Name)"}
+$resources=Get-ChildItem percy/dist -File | ForEach-Object {"/resource:$($_.FullName),$($_.Name)"}
 & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /out:Percy.exe /win32icon:packaging\Percy.ico $resources packaging\Percy.cs
 if($LASTEXITCODE){throw 'Build failed'}
 

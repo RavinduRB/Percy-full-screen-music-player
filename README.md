@@ -8,7 +8,7 @@ Percy is a music player for Windows that plays local audio files and opens music
 
 **Windows desktop:** Double-click [Percy.exe](./DesktopApp/Percy.exe) to open Percy in its own window. This version uses the Microsoft Edge WebView2 Runtime and does not require Node.js.
 
-**Browser:** With Node.js installed, double-click [Start Player.cmd](<./ibaila/Start Player.cmd>). It starts a local server and opens [Percy in your browser](http://127.0.0.1:8176/). Keep the server running while you listen.
+**Browser:** With Node.js installed, double-click [Start Player.cmd](<./percy/Start Player.cmd>). It starts a local server and opens [Percy in your browser](http://127.0.0.1:8176/). Keep the server running while you listen.
 
 ### Play and manage music
 

@@ -27,7 +27,7 @@ if($SourceIcon){
  }
  $writer.Write($data.ToArray());$writer.Dispose();$data.Dispose();$img.Dispose()
 }
-$resources=Get-ChildItem ibaila/dist -File | ForEach-Object {"/resource:$($_.FullName),$($_.Name)"}
+$resources=Get-ChildItem percy/dist -File | ForEach-Object {"/resource:$($_.FullName),$($_.Name)"}
 $sdk='C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\Markdown'
 $refs=foreach($name in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll'){
  "/reference:$sdk\$name"

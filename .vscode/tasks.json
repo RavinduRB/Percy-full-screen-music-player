@@ -6,7 +6,7 @@
 			"type": "shell",
 			"command": "node",
 			"args": [
-				"ibaila/server.cjs"
+				"percy/server.cjs"
 			],
 			"isBackground": true,
 			"problemMatcher": []
