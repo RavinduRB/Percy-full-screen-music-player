@@ -1,5 +1,7 @@
 # Percy — Full Screen Music Player
 
+<img width="2069" height="1082" alt="percy1" src="https://github.com/user-attachments/assets/c25885bd-bb35-47d5-b383-2b01d2cbad95" />
+<br>
 Percy brings local audio files and online music links together in a Windows music player. Browse album covers, play music in full screen, or hide the covers and enjoy a photo slideshow with a customizable clock.
 
 ## Quick start
