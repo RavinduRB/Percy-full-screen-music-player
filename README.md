@@ -1,53 +1,73 @@
 # Percy — Full Screen Music Player
 
-Percy is a music player for Windows that plays local audio files and opens music links in one library. Browse tracks in a 3D cover carousel, or switch to full screen to see the clock, album artwork, and background slideshow. Percy also runs in a browser.
+Percy brings local audio files and online music links together in a Windows music player. Browse album covers, play music in full screen, or hide the covers and enjoy a photo slideshow with a customizable clock.
 
-## How to use
+## Quick start
 
-### Open Percy
+1. Double-click [Percy.exe](./DesktopApp/Percy.exe). The desktop app uses Microsoft Edge WebView2 Runtime and does not require Node.js.
+2. Click the center album cover to play or pause. Click a side cover to switch tracks.
+3. To add your own music, open **•••** in the upper-left corner and choose **Local files** or **Add link**. Adding music does not interrupt the current song.
 
-**Windows desktop:** Double-click [Percy.exe](./DesktopApp/Percy.exe) to open Percy in its own window. This version uses the Microsoft Edge WebView2 Runtime and does not require Node.js.
+**Browser alternative:** With Node.js installed, double-click [Start Player.cmd](./percy/Start%20Player.cmd). It starts a local server and opens Percy in an Edge app window or your default browser. If the window does not open, visit [Percy on this computer](http://127.0.0.1:8176/). Leave the server running while you listen.
 
-**Browser:** With Node.js installed, double-click [Start Player.cmd](<./percy/Start Player.cmd>). It starts a local server and opens [Percy in your browser](http://127.0.0.1:8176/). Keep the server running while you listen.
+## Manage your library
 
-### Play and manage music
+Open **•••** to access these actions:
 
-1. Click the center cover to play or pause. Click a side cover to switch tracks.
-2. Open **•••** in the upper-left corner to manage your library:
-   - **Layouts ? Backgrounds:** Choose **Add pictures** to import photos. Click ? on a thumbnail to remove it from Percy, not your computer. **Restore defaults** brings back the original pictures without removing your imports. Keep one picture for a fixed background or remove all for a plain background.
-   - **Layouts ? Clock:** Choose a font and color, then select a date and time preview. Percy saves the style automatically. **Reset** restores the original white clock.
-   - **Layouts ? Albums:** Select an album preview to change the carousel without interrupting playback. Percy remembers your choice. Choose **Classic** to restore the original carousel.
-   - **Add link:** Paste an HTTPS music URL and select **Add link**. Percy looks up the title automatically. If the service does not provide one, the link is saved with a service label and identifier. Existing titles are preserved.
-   - **Local files:** Choose one or more audio files. Percy saves a copy on this device so you can play them after reopening the app.
-   - **Remove:** Remove the selected track from the library without deleting the original file.
-   - **Undo:** Restore the most recently removed track, even after restarting Percy. Use Undo again to restore earlier removals.
-3. Use the bottom controls to skip tracks, seek, adjust volume, mute, shuffle, or repeat. For embedded services, use the controls inside the embedded player when needed.
+| Action | What it does |
+| --- | --- |
+| **Add link** | Paste an HTTPS music link. Percy looks up the title automatically. If the lookup fails, it saves the link with the service name and an identifier. |
+| **Local files** | Choose one or more audio files. Percy saves copies on this device so you can play them after restarting. |
+| **Remove** | Remove the selected song from the library without deleting the original file. |
+| **Undo** | Restore the last removed song, even after restarting. Repeat to recover earlier removals. |
 
-Percy accepts links from YouTube, YouTube Music, Spotify, Apple Music, SoundCloud, and Amazon Music. Online playback requires an internet connection. Each service determines whether a link plays in full, offers a preview, or requires sign-in.
+Percy accepts links from **YouTube, YouTube Music, Spotify, Apple Music, SoundCloud, and Amazon Music**. Online playback requires internet access. Some services offer previews, require sign-in, or use their own embedded controls.
 
-**Library storage:** The desktop app and browser keep separate libraries. Use the same app or browser profile to access your saved songs. Percy stores local audio in IndexedDB and keeps removed tracks available for Undo, so removing a song does not free its storage. Clearing app or browser site data erases saved copies, links, and undo history. Keep your original files. Songs added with older session-only versions need to be imported once more.
+## Playback controls
 
-### Keyboard shortcuts
+- **Playback bar:** Play, pause, skip tracks, drag the progress slider to seek, or adjust the volume. Click the speaker to mute and click again to restore the previous volume.
+- **Shuffle:** Reorder the tracks and their covers together. The center cover stays on the current track.
+- **Repeat:** Replay the current track when it ends.
+- **Fullscreen:** Expand the player to fill the screen.
+- **Eye:** Hide or show the album carousel without stopping the music.
+- **Camera:** On YouTube tracks, switch between the video and your photo slideshow. Hiding the video does not stop the video stream or reduce data usage.
 
-When a button or input has focus, click the background first.
+## Customize the screen
+
+Open **••• → Layouts**. Percy saves your display preferences on this device.
+
+| Tab | Options |
+| --- | --- |
+| **Albums** | Choose from 11 carousel layouts. Select **Classic** to restore the original arrangement. |
+| **Clock** | Choose from 11 clock layouts, 7 font styles, and a custom color. **Reset** restores the original white clock. |
+| **Backgrounds** | Add pictures, remove individual photos, restore the original five backgrounds, or change the slideshow interval. |
+
+### Set up a slideshow
+
+1. In **Backgrounds**, select **Add pictures** and choose one or more photos.
+2. Set **Change every** to **5, 10, 15, or 30 seconds** or **1, 2, 5, or 10 minutes**. The default is 10 seconds.
+3. Click **×** on a thumbnail to remove that picture from Percy. **Restore defaults** brings back missing built-in pictures without removing your imports.
+
+Keep one picture for a fixed background or remove all pictures for a plain background. If a YouTube video covers the slideshow, click the camera icon or pause the video.
+
+The clock shows your local time and date. On supported devices, the bottom-right battery icon shows the charge level and a lightning bolt when plugged in.
+
+## Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
 | Space | Play or pause |
 | Left arrow | Previous track |
 | Right arrow | Next track |
-| Esc | Close the library menu or Add link dialog |
+| Esc | Close the open menu or dialog |
 
-## Key features
+If a button or input has focus, click the background before using playback shortcuts.
 
-- **Album visibility:** Click the eye icon in the top toolbar to hide or show the album covers without interrupting playback. Percy remembers your choice.
+## Where your music and settings are saved
 
-- **YouTube video toggle:** Click the camera beside Fullscreen to hide the video and show the photo slideshow while the song continues. Click again to restore video. Percy remembers your preference. This changes the display, not the stream or its data usage.
+The desktop app and browser keep **separate libraries**. If a song appears to be missing, reopen the same app or browser profile you used to add it.
 
-- **Animated cover carousel:** The current track stays centered. Shuffle rearranges the surrounding covers to show the new playback order.
-- **Background slideshow:** In **Layouts → Backgrounds**, set **Change every** to an interval from 5 seconds to 10 minutes. Percy remembers your choice. The default is 10 seconds. Pausing a YouTube video reveals the slideshow; resuming brings the video back.
-- **Clock and battery:** The clock shows local time, weekday, day, and month. On supported devices, the battery icon shows the charge level and a lightning bolt when plugged in.
-- **Full-screen mode:** Expand the player without leaving the playback screen.
+Percy stores imported audio and photos locally using IndexedDB. Removed songs remain available for **Undo**, so removing them does not free storage. Clearing app or site data can erase saved copies, links, settings, and undo history. Keep your original files.
 
 ## Technologies used
 
