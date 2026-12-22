@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Percy • Night player",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"ibaila/server.cjs"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

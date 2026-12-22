@@ -1,0 +1,429 @@
+<!doctype html>
+<meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percy • Night player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090916;color:white;font:16px system-ui,sans-serif;overflow:hidden;--pink:#ff87b4}
+#scenery{position:fixed;inset:-3%;animation:float 24s ease-in-out alternate infinite;z-index:-1;pointer-events:none}
+#scenery img,#scenery:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+#scenery:after{content:"";background:linear-gradient(#08051766,#05041544 45%,#070811dd)}
+@keyframes float{to{transform:scale(1.12) translateX(2%)}}
+header,footer,.row,nav,button{display:flex;align-items:center;gap:12px}header{padding:3vh 4vw;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}strong b{color:var(--pink)}button,input{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;justify-content:center;padding:9px;border-radius:14px}button:hover,.active{background:#ffffff21}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.glass{background:#24223899;backdrop-filter:blur(26px);border:1px solid #ffffff30;box-shadow:0 14px 45px #03001655}#add{font-size:14px;border-radius:24px;padding:10px 18px}
+#clock{position:absolute;top:3vh;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;color:white;text-shadow:0 2px 14px #08051c80}
+#battery{position:fixed;right:14px;bottom:8px;z-index:4;width:22px;height:11px;box-sizing:border-box;padding:1px;border:1px solid white;border-radius:3px;background:#15152599;box-shadow:0 1px 4px #0005}
+#battery::after{content:"";position:absolute;left:calc(100% + 2px);top:2px;width:2px;height:5px;background:white;border-radius:0 2px 2px 0}
+#batteryLevel{display:block;height:100%;background:#ffb800;border-radius:1px}
+#battery.charging #batteryLevel{background:#a4e6ac}
+#battery.charging::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-63%);width:10px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M6.5 1 1 9h3l-.5 6L9 7H6z' fill='white' stroke='%23222222' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+.face{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:var(--clockFont,system-ui);color:var(--clockInk,white)}
+#clock{font-size:min(14vh,23vw);color:var(--clockInk,white)}
+.face .day{font-size:.18em;line-height:1.3}
+.face .digits{display:flex;align-items:center}
+.face[data-face=Reverse]{flex-direction:column-reverse}
+.face[data-face=Stacked] .digits{flex-direction:column;font-size:.52em;line-height:.94;font-weight:bold}
+.face[data-face=Stacked] .colon,.face[data-face=Flip] .colon{display:none}
+.face[data-face=Split],.face[data-face=Sidebar]{flex-direction:row;gap:.14em}
+.face:is([data-face=Split],[data-face=Sidebar]) .digits{font-size:.72em}
+.face:is([data-face=Split],[data-face=Sidebar]) .day{white-space:normal;max-width:7em;text-align:left;font-size:.16em}
+.face[data-face=Sidebar]{flex-direction:row-reverse}
+.face[data-face=Sidebar] .day{padding-left:.7em;border-left:.08em solid}
+.face[data-face=Flip] .digits{font-size:.7em;gap:.08em;margin-top:.06em}
+.face[data-face=Flip] .part{padding:.09em .15em;background:#100f22aa;border-radius:.16em}
+.face[data-face=Rail] .day{order:1;border-top:.07em solid;width:100%;letter-spacing:.08em;padding-top:.25em;text-align:center}
+.face[data-face=Rail] .digits{font-size:.85em}
+.face[data-face=Badge] .day{padding:.23em .9em;border:.06em solid;border-radius:2em}
+.face[data-face=Badge] .digits{font-size:.86em}
+.face[data-face=Offset]{align-items:flex-start}
+.face[data-face=Offset] .day{text-transform:uppercase;font-size:.14em;letter-spacing:.12em}
+.face[data-face=Offset] .minute{font-size:.55em;align-self:flex-start;margin-top:.18em}
+.face[data-face=Offset] .colon{font-size:.55em;align-self:flex-start;margin-top:.12em}
+.face[data-face=Frame]{border:.018em solid;border-radius:.16em;padding:.08em .26em}
+.face[data-face=Frame] .digits{font-size:.74em}
+.face[data-face=Inline]{flex-direction:row-reverse;gap:.12em;padding:.13em .25em;background:#10102066;border-radius:1em}
+.face[data-face=Inline] .digits{font-size:.5em}
+.face[data-face=Inline] .day{font-size:.14em}
+#backgroundGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+#backgroundGrid div{position:relative}
+#backgroundGrid img{display:block;width:100%;height:105px;object-fit:cover;border-radius:12px}
+#backgroundGrid button{position:absolute;right:6px;top:6px;background:#100e20cf;width:30px;height:30px;border-radius:50%;font-size:20px}
+#backgroundGrid button:hover{background:#973d5b}
+#photoTools{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+#addPictures{background:#ffafcf;color:#23152b;font-weight:600}
+#photoTiming,#photoTiming label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#photoTiming{margin:12px 0;font-size:13px;color:#dad5eb;justify-content:space-between}
+#photoStatus{margin:0}
+#photoInterval{color-scheme:dark;background:#302d42;color:white;border:1px solid #ffffff30;border-radius:10px;padding:7px;cursor:pointer;font:inherit}
+#layoutMode{display:flex;flex-wrap:wrap;gap:4px;background:#0d0c1880;padding:4px;border-radius:15px;margin-bottom:16px}
+#layoutMode button{flex:1;font-size:14px;color:#cac5da}
+#layoutMode [aria-pressed=true]{background:#ffffff19;color:white;font-weight:600}
+#clockSettings{color-scheme:dark}
+#clockTools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#clockTools{margin-bottom:16px;font-size:14px}
+#clockTools label{display:flex;gap:8px;align-items:center}
+#clockTools select,#clockTools button,#clockTools input{background:#ffffff0d;border:1px solid #ffffff25;border-radius:10px;padding:7px;height:36px}
+#clockTools input{width:48px;padding:3px}
+#clockChoices .face{font-size:25px;height:46px}
+#clockChoices button{overflow:hidden}
+#clockChoices .face *{overflow:visible}
+#clockChoices .face{white-space:nowrap}
+@media(max-width:550px){#clock{font-size:min(11vh,20vw);top:2vh}#clockChoices .face{font-size:22px}}
+@media(max-width:550px){#clock{top:max(48px,6vh)}body:has(#moreActions[aria-expanded=true]) #clock{visibility:hidden}}
+aside{position:absolute;left:4%;width:21%;top:24%;max-height:55%;overflow:auto;scrollbar-width:thin}h3{margin:0 0 16px;display:flex;align-items:center;justify-content:space-between}#list button{width:100%;text-align:left;justify-content:start;margin-bottom:3px}img{object-fit:cover;border-radius:9px;width:44px;height:44px}span,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small{opacity:.7;margin-top:4px;font-size:13px}.active{box-shadow:inset 0 0 0 1px #ffadde66;color:#ffb4d4}.active:after{content:"♫";margin-left:auto}
+main{position:absolute;left:50%;top:50%;perspective:1050px;--w:min(20vw,32vh);touch-action:pan-y}
+.card{position:absolute;width:var(--w);display:block;padding:calc(var(--w)*.04);padding-bottom:17px;border-radius:7%;transition:.45s;transform:translate(-50%,-50%) translateX(calc(var(--x)*var(--w))) translateZ(var(--z)) rotateY(var(--a));font-weight:600}.card img{width:100%;height:auto;aspect-ratio:1;margin-bottom:10px;border-radius:6%}.card small{font-weight:400}.card:hover{background:#52405daa}
+footer{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:min(900px,94%);border-radius:40px;padding:14px 24px;gap:7px}#play{background:white;color:#151126;border-radius:50%;padding:14px}#track{flex:1;min-width:0;margin:0 12px}#track span{font-size:14px;font-weight:600}.row{font-size:12px;gap:7px;margin-top:5px}input{accent-color:var(--pink);width:80px;height:5px}#seek{flex:1;min-width:30px}.on{color:var(--pink)}#search{width:95%;height:36px;background:#ffffff16;border:1px solid #ffffff44;border-radius:12px;padding:8px;margin-bottom:10px;cursor:text}
+@media(max-width:850px){main{top:51%;--w:min(48vw,29vh)}aside{display:none;z-index:10;background:#151327f7;border-radius:20px;top:10%;width:92%;padding:16px;max-height:62%}aside.show{display:block}footer{bottom:3%;flex-wrap:wrap;justify-content:center;border-radius:24px;padding:12px;gap:2px}#track{order:-1;flex-basis:70%}footer img{order:-2}#volume{display:none}#mute{display:flex}#queue{display:flex!important}.card{font-size:14px}nav{gap:2px}}
+@media(max-height:530px){main{top:46%;--w:24vh}footer{bottom:1%;padding:5px}aside{top:16%}.card small{display:none}.card{padding-bottom:5px}}
+@media(prefers-reduced-motion:reduce){#scenery{animation:none}.card{transition:none}}
+
+[hidden],#queue{display:none!important}
+#media{position:fixed;inset:0;display:grid;place-items:center}
+#media iframe{width:100%;height:100%;border:none}
+#media.yt{filter:brightness(.5);pointer-events:none;opacity:0;transition:opacity 1.2s ease-in-out}
+body:not(.audioOnly) #media.yt.playing{opacity:1}
+#videoToggle[aria-pressed=true],#albumToggle[aria-expanded=false]{color:var(--pink)}
+@media(prefers-reduced-motion:no-preference){#albums{transition:opacity .3s ease}}
+#albums[inert]{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#media.yt{transition:none}}
+#media:not(.yt) iframe{width:min(90vw,660px);height:min(52vh,400px)}
+body:has(#media:not(.yt):not([hidden])) main{display:none}
+header{position:relative;z-index:3}
+nav{flex-wrap:wrap;gap:6px}
+nav button{font-size:14px;padding:9px}
+
+#connect{width:min(92vw,420px);padding:clamp(18px,5vw,28px);border:1px solid #ffffff26;border-radius:24px;background:radial-gradient(ellipse at top left,#49304988,transparent 65%),#171623f5;color:white;box-shadow:0 24px 80px #0008}
+#connect::backdrop{background:#08081599;backdrop-filter:blur(9px)}
+@media(prefers-reduced-motion:no-preference){
+ dialog,dialog::backdrop{
+  transition:opacity 200ms ease,transform 200ms ease,display 200ms allow-discrete,overlay 200ms allow-discrete;
+ }
+ dialog:not([open]){opacity:0;transform:translateY(12px) scale(.96);pointer-events:none}
+ dialog:not([open])::backdrop{opacity:0;pointer-events:none}
+ @starting-style{
+  dialog[open]{opacity:0;transform:translateY(12px) scale(.96)}
+  dialog[open]::backdrop{opacity:0}
+ }
+}
+#paste{display:grid;gap:18px}
+#paste h2{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:20px;letter-spacing:-.5px}
+#paste h2>svg{color:#ffabcc;background:#ff87b41c;padding:10px;width:42px;height:42px;border-radius:14px}
+#cancel{margin-left:auto;color:#cec9da;padding:7px}
+#paste label{font-size:13px;font-weight:600;color:#eeeaf7}
+#paste input{display:block;width:100%;height:46px;margin-top:7px;padding:0 14px;background:#ffffff09;border:1px solid #ffffff26;border-radius:12px;font:400 15px system-ui;color:white;cursor:text}
+#paste input::placeholder{color:#aaa6ba}
+#paste input:focus{outline:none;border-color:#ffabcc;box-shadow:0 0 0 3px #ff87b41c}
+#paste button[type=submit]{margin-top:4px;min-height:46px;background:linear-gradient(105deg,#ffabca,#c5b6ff);color:#22172c;font-weight:700;gap:6px}
+#paste button[type=submit]:hover{filter:brightness(1.08)}
+#error{margin:0;color:#ffb3bb;font-size:14px}
+#error:empty{display:none}
+#notice{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);padding:12px;background:#171422;border-radius:15px;z-index:6}
+@media(max-width:550px){header{padding:12px 5px}nav button,#add{font-size:12px;padding:7px}}
+</style>
+<div id="scenery" aria-hidden="true"></div>
+<div id="media" hidden></div><div id="notice" role="status" hidden></div>
+<dialog id="connect" aria-labelledby="linkHeading">
+  <form id="paste">
+    <h2 id="linkHeading">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
+      Add a music link
+      <button type="button" id="cancel" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </h2>
+    <label>Music URL<input id="url" required autofocus type="url" placeholder="Paste a music link" aria-describedby="error"></label>
+    <p id="error" role="alert"></p>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add link</button>
+  </form>
+</dialog>
+<style>
+#moreActions{width:44px;height:44px;justify-content:center;background:transparent;border:0;box-shadow:none;border-radius:0;font-size:20px;letter-spacing:2px;padding:0 0 0 2px}
+#libraryActions{position:absolute;top:calc(100% + 8px);left:0;display:flex;gap:6px;flex-wrap:wrap;width:max-content;max-width:92vw}
+
+#libraryActions button{white-space:nowrap}
+#layouts{width:min(94vw,560px);max-height:88vh;overflow:auto;background:#191827f7;color:white;border:1px solid #ffffff30;border-radius:24px;padding:20px;box-shadow:0 25px 90px #0009}
+#layouts::backdrop{background:#07061199;backdrop-filter:blur(8px)}
+#layouts h2{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;font-size:19px}
+.layoutChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px}
+.layoutChoices button{flex-direction:column;gap:6px;background:#ffffff08;border:1px solid #ffffff18;font-size:13px;padding:9px 3px}
+.layoutChoices button:hover{background:#ffffff15}
+.layoutChoices button[aria-pressed=true]{border-color:var(--pink);background:#ff87b41a;color:#ffb9d4}
+.layoutChoices svg{width:100%;height:54px;stroke:#201d30;stroke-width:1}
+main[data-layout]:not([data-layout=Classic]){--w:min(20vw,29vh)}
+main[data-layout]:not([data-layout=Classic]) .card{transform:translate(-50%,-50%) translate(calc(var(--lx)*var(--w)),calc(var(--ly)*var(--w))) rotate(var(--tilt)) rotateY(var(--yaw)) scale(var(--zoom))}
+main[data-layout=Vinyl] .card img{border-radius:50%;box-shadow:0 0 0 4px #111,0 0 0 5px #ffffff38}
+main[data-layout=Vinyl] .card{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none}
+main[data-layout=Gallery] .card,main[data-layout=Tiles] .card{padding:calc(var(--w)*.03);border-radius:5%}
+main[data-layout=Gallery] .card img,main[data-layout=Tiles] .card img{margin:0;display:block}
+main[data-layout=Gallery] .card span,main[data-layout=Tiles] .card span{display:none}
+@media(max-width:700px){
+ main[data-layout]:not([data-layout=Classic]){--w:min(31vw,24vh)}
+ main[data-layout]:is([data-layout=Gallery],[data-layout=Arch],[data-layout=Valley],[data-layout=Vinyl],[data-layout=Spotlight],[data-layout=Wings]):not([data-layout=Classic]){--w:min(22vw,24vh)}
+ main[data-layout]:not([data-layout=Classic]) .card{font-size:12px}
+ main[data-layout]:not([data-layout=Classic]) .card small{display:none}
+}
+@media(max-height:530px){main[data-layout]:not([data-layout=Classic]){--w:min(20vw,21vh)}}
+@media(prefers-reduced-motion:no-preference){
+  #libraryActions button{animation:revealAction 220ms ease-out backwards}
+  #libraryActions button:nth-child(2){animation-delay:35ms}
+  #libraryActions button:nth-child(3){animation-delay:70ms}
+  #libraryActions button:nth-child(4){animation-delay:105ms}
+}
+@keyframes revealAction{from{opacity:0;transform:translate(-10px,-4px)}to{opacity:1;transform:none}}
+</style>
+<header><nav>
+<div style="position:relative">
+  <button id="moreActions" aria-label="Library actions" aria-controls="libraryActions" aria-expanded="false">•••</button>
+  <div id="libraryActions" hidden>
+    <button id="addLink" class="glass">＋ Add link</button>
+    <button id="remove" class="glass">Remove</button>
+    <button id="undo" class="glass" hidden>Undo</button>
+    <button id="add" class="glass">Local files</button>
+    <button id="chooseLayout" class="glass" aria-haspopup="dialog">Layouts</button>
+  </div>
+</div>
+<button id=queue style="display:none"></button><button id=full></button><button id="videoToggle" hidden></button><button id="albumToggle" aria-controls="albums"></button></nav></header>
+<div id="battery" role="meter" aria-label="Battery level" hidden><span id="batteryLevel"></span></div>
+<script>
+if (navigator.getBattery) {
+  navigator.getBattery().then(battery => {
+    const icon = document.getElementById('battery')
+    const fill = document.getElementById('batteryLevel')
+    function updateBattery() {
+      const percent = Math.round(battery.level * 100)
+      fill.style.width = percent + '%'
+      icon.classList.toggle('charging', battery.charging)
+      icon.setAttribute('aria-label', battery.charging ? 'Battery level, plugged in' : 'Battery level')
+      icon.title = 'Battery: ' + percent + '%' + (battery.charging ? ' (plugged in)' : '')
+      icon.setAttribute('aria-valuenow', percent)
+      icon.hidden = false
+    }
+    updateBattery()
+    battery.addEventListener('levelchange', updateBattery)
+    battery.addEventListener('chargingchange', updateBattery)
+  }).catch(() => { /* Keep the icon hidden when battery access is blocked. */ })
+}
+</script>
+<div id="clock" class="face"></div>
+
+<script>
+{
+  const trigger = document.getElementById('moreActions')
+  const actions = document.getElementById('libraryActions')
+  function showActions(open) {
+    actions.hidden = !open
+    trigger.setAttribute('aria-expanded', String(open))
+  }
+  trigger.onclick = () => showActions(actions.hidden)
+  actions.addEventListener('click', event => {
+    if (event.target.closest('button')) showActions(false)
+  }, true)
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, event => {
+      if (!trigger.parentElement.contains(event.target)) showActions(false)
+    })
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !actions.hidden) {
+      showActions(false)
+      trigger.focus()
+    }
+  })
+}
+</script>
+
+<aside hidden><h3>Continue Playing<button id=find></button></h3><input id=search type=search placeholder="Search library" hidden><div id=list></div></aside>
+<main id="albums"></main>
+<dialog id="layouts" aria-labelledby="layoutHeading">
+ <h2 id="layoutHeading">Layouts<button id="closeLayouts" aria-label="Close layouts">✕</button></h2>
+ <div id="layoutMode" role="group" aria-label="Layout type">
+  <button aria-controls="choices" aria-pressed="true">Albums</button>
+  <button aria-controls="clockSettings" aria-pressed="false">Clock</button>
+  <button aria-controls="backgrounds" aria-pressed="false">Backgrounds</button>
+ </div>
+ <div class="layoutChoices" id="choices"></div>
+ <div id="backgrounds" hidden>
+  <div id="photoTools">
+   <button id="addPictures" disabled>+ Add pictures</button>
+   <button id="restorePictures" disabled>Restore defaults</button>
+   <input hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif" id="pictureFiles">
+  </div>
+  <div id="photoTiming">
+   <p id="photoStatus" role="status">Loading pictures...</p>
+   <label>Change every <select id="photoInterval">
+    <option value="5">5 seconds</option>
+    <option value="10" selected>10 seconds</option>
+    <option value="15">15 seconds</option>
+    <option value="30">30 seconds</option>
+    <option value="60">1 minute</option>
+    <option value="120">2 minutes</option>
+    <option value="300">5 minutes</option>
+    <option value="600">10 minutes</option>
+   </select></label>
+  </div>
+  <div id="backgroundGrid"></div>
+ </div>
+ <div id="clockSettings" hidden>
+ <div id="clockTools">
+  <label>Font<select id="clockFont"></select></label>
+  <label>Color<input id="clockColor" type="color" value="#ffffff"></label>
+  <button id="resetClock">Reset</button>
+ </div>
+ <div id="clockChoices" class="layoutChoices"></div>
+ </div>
+</dialog>
+<footer class=glass><button id=shuffle></button><button id=prev></button><button id=play></button><button id=next></button><button id=repeat></button><img id=cover alt=""><div id=track><span id=nameText></span><div class=row><label id=elapsed></label><input type=range id=seek aria-label=Seek value=0 step=.1><label id=duration></label></div></div><button id=mute></button><input id=volume aria-label=Volume type=range max=1 step=.01 value=.75></footer>
+<input hidden type=file multiple accept="audio/*" id=files><audio></audio>
+<script>
+const $=id=>document.getElementById(id),audio=document.querySelector('audio'),deck=document.querySelector('main'),panel=document.querySelector('aside')
+function icon(id,title,d){$(id).title=title;$(id).setAttribute('aria-label',title);$(id).innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'}
+const paths={full:['Fullscreen','M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15'],queue:['Library','M3 6H21M3 12H21M3 18H21'],find:['Search','M17 17L22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10'],prev:['Previous','M5 5V19M19 5L8 12L19 19Z'],next:['Next','M19 5V19M5 5L16 12L5 19Z'],shuffle:['Shuffle','M3 6H6C11 6 13 18 18 18H21M18 15L21 18L18 21M3 18Q7 18 9 15M15 8Q16 6 21 6M18 3L21 6L18 9'],repeat:['Repeat track','M4 11V8Q4 5 7 5H20L17 2M20 5L17 8M20 13V16Q20 19 17 19H4L7 22M4 19L7 16']}
+for(const id in paths)icon(id,...paths[id])
+function setAlbumsHidden(hidden){
+ deck.inert=hidden
+ $('albumToggle').setAttribute('aria-expanded',String(!hidden))
+ icon('albumToggle',hidden?'Show album covers':'Hide album covers',
+  hidden?'M3 3L21 21M10 5Q17 4 22 12Q21 14 19 16M6 6Q3 9 2 12Q8 21 16 18M9 9A4 4 0 0 0 15 15':
+  'M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12')
+}
+try{setAlbumsHidden(localStorage.getItem('albumsHidden')==='true')}catch{setAlbumsHidden(false)}
+$('albumToggle').onclick=()=>{
+ setAlbumsHidden(!deck.inert)
+ try{localStorage.setItem('albumsHidden',String(deck.inert))}catch{}
+}
+function setAudioOnly(enabled){
+ document.body.classList.toggle('audioOnly',enabled)
+ $('videoToggle').setAttribute('aria-pressed',String(enabled))
+ icon('videoToggle',enabled?'Show YouTube video':'Hide YouTube video (audio only)',
+  enabled?'M2 2L22 22M9 5H15V11L22 7V17L19 15M15 18V19H2V5H5':'M2 5H15V19H2ZM15 11L22 7V17L15 13')
+}
+try{setAudioOnly(localStorage.getItem('audioOnly')==='true')}catch{setAudioOnly(false)}
+$('videoToggle').onclick=()=>{
+ const enabled=!document.body.classList.contains('audioOnly')
+ setAudioOnly(enabled)
+ try{localStorage.setItem('audioOnly',String(enabled))}catch{}
+}
+
+const demos=[].map((name,i)=>({name,artist:'Percy Originals',src:i+'.mp3',img:i+'.jpg'}))
+</script><script src=library.js></script><script src=bootstrap.js></script><script src="clock.js"></script><script src="backgrounds.js"></script><script src="layouts.js"></script><script>
+let index=0,random=false
+let order=[]
+function rebuildOrder(){
+ order=songs.map((_,i)=>i)
+ if(!random||!order.length)return
+ // Keep the current track centered and shuffle only the other slots.
+ ;[order[0],order[index]]=[order[index],order[0]]
+ for(let i=order.length-1;i>1;i--){
+  const j=1+Math.floor(Math.random()*i)
+  ;[order[i],order[j]]=[order[j],order[i]]
+ }
+}
+function adjacent(step){
+ if(songs.length)select(order[(order.indexOf(index)+step+order.length)%order.length])
+}
+function item(i,card){
+ const s=songs[i],b=document.createElement('button')
+ b.innerHTML='<img alt=""><span></span>';b.firstChild.src=s.img;b.lastChild.textContent=s.name
+ const sub=document.createElement('small');sub.textContent=s.artist;b.lastChild.append(sub)
+ b.className=card?'card glass':i===index?'active':''
+ if(card)b.setAttribute('aria-label',s.name)
+ b.onclick=()=>{panel.classList.remove('show');i===index?toggle():select(i)}
+ return b
+}
+function library(){
+ $('list').replaceChildren()
+ songs.forEach((s,i)=>{if(s.name.toLowerCase().includes($('search').value.toLowerCase()))$('list').append(item(i,false))})
+ if(!$('list').children.length)$('list').textContent='No tracks found'
+}
+function select(i,start=true){
+ stopMedia();if(empty())return;index=(i+songs.length)%songs.length
+ const s=songs[index];if(s.src)audio.src=s.src;$('cover').src=s.img
+ showTrackName(s)
+ library()
+ if(!deck.children.length||order.length!==songs.length)rebuildOrder()
+ renderDeck()
+ state();if(start)run()
+}
+function showTrackName(s){
+ const hasArtist=s.name.toLowerCase().includes(s.artist.trim().toLowerCase())
+ $('nameText').textContent=s.localKey||hasArtist||s.artist==='YouTube'?s.name:s.name+' · '+s.artist
+}
+function renderDeck(){
+ const old=[...deck.children].filter(el=>!el.inert)
+ const position=order.indexOf(index)
+ const animate=old.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const motion={duration:450,easing:'ease'}
+ for(let j=-Math.min(2,Math.floor((songs.length-1)/2));j<=Math.min(2,Math.floor(songs.length/2));j++){
+ const k=order[(position+j+order.length)%order.length]
+ const existing=old.findIndex(el=>+el.dataset.i===k)
+ const b=existing<0?item(k,true):old.splice(existing,1)[0]
+ b.dataset.i=k;let a=Math.abs(j)
+ b.style.cssText='--x:'+Math.sign(j)*[0,.82,1.56][a]+';--a:'+(-Math.sign(j)*31)+'deg;--z:'+(-145*a)+'px;z-index:'+(3-a)+';filter:brightness('+(1-a*.18)+')'
+ b.dataset.slot=j
+ positionCard(b)
+ if(!b.parentNode){
+  deck.append(b)
+  if(animate)b.animate([{opacity:0,translate:(Math.sign(j)*35)+'% 0',scale:.88},{opacity:1,translate:'0% 0',scale:1}],motion)
+ }
+ }
+ for(const b of old){
+  if(!animate){b.remove();continue}
+  b.inert=true
+  b.style.zIndex=0
+  const direction=Math.sign(parseFloat(b.style.getPropertyValue('--x')))
+  b.animate([{opacity:0,translate:(direction*35)+'% 0',scale:.88}],motion).onfinish=()=>b.remove()
+ }
+}
+function run(){if(current()?.url)return stream();audio.play().catch(e=>{if(e.name!=='AbortError')$('nameText').textContent='Cannot play this file · Try another track'})}
+function toggle(){if(!songs.length)return;if(current()?.url)return player?(playing?player.pauseVideo?.():player.playVideo?.()):media.hidden?stream():stopMedia();audio.paused?run():audio.pause()}
+function state(){
+ $('videoToggle').hidden=!current()?.id
+ if(current()?.url?!playing:audio.paused)icon('play','Play','M7 4L20 12L7 20Z')
+ else icon('play','Pause','M8 5V19M16 5V19')
+}
+audio.onplay=audio.onpause=state;state()
+$('play').onclick=toggle;$('prev').onclick=()=>adjacent(-1)
+$('next').onclick=()=>adjacent(1)
+audio.onended=()=>$('next').click()
+$('shuffle').onclick=()=>{
+ random=$('shuffle').classList.toggle('on')
+ $('shuffle').setAttribute('aria-pressed',random)
+ rebuildOrder()
+ if(songs.length)renderDeck()
+}
+$('repeat').onclick=()=>audio.loop=$('repeat').classList.toggle('on')
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+audio.ontimeupdate=audio.onloadedmetadata=()=>{if(current()?.url)return;$('seek').max=audio.duration||1;$('seek').value=audio.currentTime;$('elapsed').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration||0)}
+$('seek').oninput=()=>player?player.seekTo(+$('seek').value,true):audio.currentTime=+$('seek').value
+const volumeSlider=$('volume')
+let lastVolume=+volumeSlider.value||0.75
+audio.onvolumechange=()=>{
+ const silent=audio.muted||audio.volume===0
+ if(audio.volume>0)lastVolume=audio.volume
+ volumeSlider.value=silent?0:audio.volume
+ icon('mute',silent?'Unmute':'Mute','M3 9H7L12 5V19L7 15H3Z '+(silent?'M16 10L21 15M16 15L21 10':'M16 9Q19 12 16 15M19 6Q25 12 19 18'))
+ volumeSync()
+}
+$('mute').onclick=()=>{
+ if(!audio.volume)audio.volume=lastVolume
+ else audio.muted=!audio.muted
+}
+volumeSlider.oninput=()=>{audio.volume=+volumeSlider.value;audio.muted=false}
+volumeSlider.oninput()
+audio.onvolumechange()
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+if(!document.fullscreenEnabled)$('full').hidden=true
+$('queue').onclick=()=>panel.classList.toggle('show')
+$('find').onclick=()=>{let q=$('search');q.hidden=!q.hidden;q.value='';library();q.focus()}
+$('search').oninput=library
+$('add').onclick=()=>$('files').click()
+$('files').onchange=e=>{
+ const files=[...e.target.files]
+ e.target.value=''
+ importAudio(files).catch(()=>notify('Could not import audio. Please try again.'))
+}
+document.onkeydown=e=>{if($('connect').open||$('layouts').open||e.target.matches('input,button'))return
+if(e.code==='Space'){e.preventDefault();toggle()}
+if(e.key==='ArrowRight')$('next').click()
+if(e.key==='ArrowLeft')$('prev').click()}
+let x;deck.ontouchstart=e=>x=e.touches[0].clientX;deck.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45)adjacent(-Math.sign(dx))}
+loadLibrary()
+</script>
